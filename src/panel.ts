@@ -1,5 +1,6 @@
 import "./style.css";
 import { connect } from "./bridge";
+import { clearHistory, historyKey, loadHistory, record } from "./history";
 import { DEFAULT_DECK, DEFAULT_SETTINGS } from "./deck";
 import { chooserSelect, el, face, picksSelect } from "./dom";
 import { type Card, type Kind, type Round, type Settings, KINDS, LIMITS, SPEEDS, createGame, setChooser } from "./game";
@@ -80,6 +81,52 @@ async function start() {
 }
 
 let editing = false;
+let historyOpen = false;
+let historyFilter = "";
+
+function historyView(): HTMLElement {
+  const gm = bridge.me.role === "GM";
+  const all = loadHistory(bridge.room, bridge.me);
+  const names = new Map(all.map((e) => [e.by, e.player]));
+  if (!names.has(historyFilter)) historyFilter = "";
+  const shown = historyFilter ? all.filter((e) => e.by === historyFilter) : all;
+  const items = shown.map((e) =>
+    el(
+      "li",
+      { className: `editor ${e.card.kind}` },
+      el(
+        "div",
+        { className: "row" },
+        el("b", { textContent: gm ? e.player : e.card.name || KINDS[e.card.kind].short }),
+        el("small", { textContent: new Date(e.at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) }),
+      ),
+      el("span", { textContent: [gm ? e.card.name : "", e.card.text].filter(Boolean).join(" · ") }),
+    ),
+  );
+  const details = el(
+    "details",
+    { open: historyOpen, className: "history" },
+    el("summary", { textContent: `${gm ? "Histórico da mesa" : "Minhas cartas"} (${all.length})` }),
+  );
+  details.ontoggle = () => (historyOpen = details.open);
+  if (gm && names.size > 1) {
+    const filter = el("select", {}, el("option", { value: "", textContent: "Todos os jogadores" }));
+    filter.append(...[...names].map(([value, textContent]) => el("option", { value, textContent })));
+    filter.value = historyFilter;
+    filter.onchange = () => ((historyFilter = filter.value), render());
+    details.append(el("label", { className: "row" }, "Mostrar", filter));
+  }
+  details.append(el("ul", {}, ...(items.length ? items : [el("li", { textContent: "Nenhuma carta pega ainda." })])));
+  if (gm && all.length)
+    details.append(
+      button("Apagar histórico", () => {
+        if (!confirm("Apagar o seu histórico desta sala? O dos jogadores continua com eles.")) return;
+        clearHistory(bridge.room, bridge.me);
+        render();
+      }, "ghost"),
+    );
+  return details;
+}
 
 function statusView(current: Round) {
   return [
@@ -150,14 +197,16 @@ function gmView() {
 }
 
 function render() {
+  record(bridge.room, bridge.me, round);
   const body = round
     ? statusView(round)
     : bridge.me.role === "GM"
       ? gmView()
       : [el("p", { textContent: "Aguardando o mestre embaralhar o destino…" })];
-  app.replaceChildren(el("h1", { textContent: "Destino Embaralhado" }), ...body);
+  app.replaceChildren(el("h1", { textContent: "Destino Embaralhado" }), ...body, historyView());
 }
 
 bridge.onRound((next) => ((round = next), render()));
+window.addEventListener("storage", (e) => e.key === historyKey(bridge.room, bridge.me) && render());
 bridge.onParty(async () => ((party = await players()), render()));
 render();

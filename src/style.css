@@ -24,6 +24,9 @@ legend { margin-bottom: 4px; }
 .preview { position: relative; justify-self: center; width: 180px; height: 270px; font-size: 10.8px; text-align: center; }
 .pin { display: flex; gap: 6px; align-items: center; }
 ul { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 8px; }
+.history ul { max-height: 320px; overflow-y: auto; }
+.history summary { cursor: pointer; }
+.history small { color: var(--muted); }
 .editor { display: grid; gap: 6px; padding: 8px; border-radius: 10px; border-left: 4px solid; background: #ffffff0a; }
 .editor.recompensa { border-color: var(--recompensa); } .editor.bencao { border-color: var(--bencao); }
 .editor.maldicao { border-color: var(--maldicao); } .editor.sorte { border-color: var(--sorte); }

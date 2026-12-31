@@ -20,6 +20,9 @@ Em **Quantas cartas**, o mestre define quantas cada jogador pode pegar. Em **Que
 pode deixar só um jogador pegar carta. Nesse caso a rodada fica
 aberta para ele passar a vez a outra pessoa ou encerrar.
 
+No painel, o **Histórico** mostra ao mestre quem pegou o quê; cada jogador vê as cartas que ele
+pegou. Cada navegador guarda o seu histórico, por sala.
+
 O mestre precisa estar na sala. As recompensas ficam salvas no navegador dele. Como as trocas
 são reais, quem inspecionar o código da página consegue descobrir as posições.
 

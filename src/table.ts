@@ -1,5 +1,6 @@
 import "./style.css";
 import { connect } from "./bridge";
+import { record } from "./history";
 import { chooserSelect, el, face, picksSelect } from "./dom";
 import { type Round, type Swap, FLIP_MS, SPEEDS, picksLeft } from "./game";
 
@@ -73,6 +74,7 @@ let current: Round | null = null;
 
 function render(round: Round | null) {
   current = round;
+  record(bridge.room, bridge.me, round);
   if (!round) {
     table.replaceChildren();
     slots = [];
