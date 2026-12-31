@@ -31,6 +31,8 @@ export type Swap = [number, number];
 export interface Settings {
   cards: number;
   speed: keyof typeof SPEEDS;
+  /** Quantas cartas cada jogador pode pegar (a carta de sorte soma mais). */
+  picks: number;
   gmPicks: boolean;
 }
 
@@ -126,7 +128,7 @@ export function createGame(deck: readonly Card[], settings: Settings, random: Ra
     round: {
       id: `${Date.now().toString(36)}-${Math.floor(random() * 1e6).toString(36)}`,
       phase: "reveal",
-      settings: { ...settings, cards: count, speed },
+      settings: { ...settings, cards: count, speed, picks: clamp(settings.picks ?? 1, 1, count) },
       shown,
       picks: {},
     },
@@ -141,7 +143,7 @@ export function picksLeft(round: Round, actor: Actor): number {
   } else if (actor.role === "GM" && !round.settings.gmPicks) return 0;
   const mine = Object.values(round.picks).filter((p) => p.by === actor.id);
   const bonus = mine.filter((p) => p.card.kind === "sorte").length;
-  return Math.max(0, 1 + bonus - mine.length);
+  return Math.max(0, (round.settings.picks ?? 1) + bonus - mine.length);
 }
 
 export function startShuffle(game: Game): Game {
@@ -165,6 +167,12 @@ export function setChooser(game: Game, player: Actor | null): Game {
   if (game.round.phase === "done") return game;
   const { chooser: _, ...round } = game.round;
   return { ...game, round: player ? { ...round, chooser: { id: player.id, name: player.name } } : round };
+}
+
+export function setPicks(game: Game, picks: number): Game {
+  if (game.round.phase === "done") return game;
+  const settings = { ...game.round.settings, picks: clamp(picks, 1, game.secret.length) };
+  return { ...game, round: { ...game.round, settings } };
 }
 
 /** Vira a carta da posição `slot`. Pedidos inválidos são ignorados. */

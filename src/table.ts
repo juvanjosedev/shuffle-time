@@ -1,6 +1,6 @@
 import "./style.css";
 import { connect } from "./bridge";
-import { chooserSelect, el, face } from "./dom";
+import { chooserSelect, el, face, picksSelect } from "./dom";
 import { type Round, type Swap, FLIP_MS, SPEEDS, picksLeft } from "./game";
 
 const bridge = await connect();
@@ -58,8 +58,11 @@ function hintFor(round: Round, left: number): string {
   if (round.phase === "done") return "O destino foi selado.";
   if (left > 0) return left === 1 ? "Escolha uma carta." : `Escolha ${left} cartas.`;
   if (chooser) {
-    const took = Object.values(round.picks).some((p) => p.by === chooser.id);
-    if (!took) return `Vez de ${chooser.name} escolher.`;
+    const missing = picksLeft(round, { ...chooser, role: "PLAYER" });
+    if (missing > 0) {
+      const taken = Object.values(round.picks).some((p) => p.by === chooser.id);
+      return taken ? `${chooser.name} ainda pode pegar ${missing}.` : `Vez de ${chooser.name} escolher.`;
+    }
     return bridge.me.role === "GM" ? `${chooser.name} já pegou. Passe a vez ou encerre a rodada.` : `${chooser.name} já pegou.`;
   }
   return "Aguardando as outras escolhas…";
@@ -110,7 +113,10 @@ function render(round: Round | null) {
     actions.push(el("button", { type: "button", textContent: text, onclick, className }));
   if (bridge.me.role === "GM") {
     if (round.phase !== "done")
-      actions.push(chooserSelect(players, round.chooser?.id ?? "", (id) => void bridge.send({ type: "chooser", player: id || null })));
+      actions.push(
+        chooserSelect(players, round.chooser?.id ?? "", (id) => void bridge.send({ type: "chooser", player: id || null })),
+        picksSelect(round.shown.length, round.settings.picks ?? 1, (count) => void bridge.send({ type: "picks", count })),
+      );
     if (round.phase === "reveal") action("Embaralhar", () => void bridge.send({ type: "shuffle" }), "primary");
     if (round.phase === "pick") action("Encerrar rodada", () => void bridge.send({ type: "finish" }));
     if (round.phase === "done") action("Fechar para todos", () => void bridge.send({ type: "clear" }), "primary");

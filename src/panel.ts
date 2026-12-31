@@ -1,7 +1,7 @@
 import "./style.css";
 import { connect } from "./bridge";
 import { DEFAULT_DECK, DEFAULT_SETTINGS } from "./deck";
-import { chooserSelect, el, face } from "./dom";
+import { chooserSelect, el, face, picksSelect } from "./dom";
 import { type Card, type Kind, type Round, type Settings, KINDS, LIMITS, SPEEDS, createGame, setChooser } from "./game";
 import { runHost, saveGame } from "./host";
 
@@ -142,6 +142,7 @@ function gmView() {
     ),
     el("p", { className: "note", textContent: pinnedSummary() }),
     chooserSelect(party, chooser, (id) => (chooser = id)),
+    picksSelect(settings.cards, settings.picks ?? 1, (picks) => ((settings = { ...settings, picks }), save())),
     el("label", { className: "row" }, "Mestre também escolhe", gmPicks),
     startButton,
     details,

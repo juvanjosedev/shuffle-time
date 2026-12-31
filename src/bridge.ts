@@ -11,6 +11,7 @@ export type Command =
   | { type: "shuffle" }
   | { type: "pick"; slot: number; round: string }
   | { type: "chooser"; player: string | null }
+  | { type: "picks"; count: number }
   | { type: "finish" }
   | { type: "clear" };
 

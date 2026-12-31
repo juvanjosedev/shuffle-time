@@ -1,6 +1,6 @@
 // Roda só no cliente do mestre: guarda o segredo e é o único que altera a rodada.
 import type { Bridge, Command } from "./bridge";
-import { type Actor, type Card, type Game, type Swap, finish, openPicks, pick, setChooser, shuffleDuration, startShuffle } from "./game";
+import { type Actor, type Card, type Game, type Swap, finish, openPicks, pick, setChooser, setPicks, shuffleDuration, startShuffle } from "./game";
 
 const secretKey = (room: string) => `destino/secret/${room}`;
 
@@ -46,6 +46,8 @@ export function runHost(bridge: Bridge): void {
       // Se o jogador saiu da sala, não libera para todos sem querer.
       if (command.player && !player) return;
       await saveGame(bridge, setChooser(game, player));
+    } else if (command.type === "picks") {
+      await saveGame(bridge, setPicks(game, command.count));
     } else if (command.type === "finish" && game.round.phase !== "done") {
       await saveGame(bridge, finish(game));
     } else if (command.type === "pick" && command.round === game.round.id) {

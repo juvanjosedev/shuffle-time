@@ -32,3 +32,12 @@ export function chooserSelect(
   select.onchange = () => onchange(select.value);
   return el("label", { className: "row chooser" }, "Quem escolhe", select);
 }
+
+/** Lista "Quantas cartas" que cada jogador pode pegar. */
+export function picksSelect(max: number, current: number, onchange: (count: number) => void): HTMLElement {
+  const select = el("select", {});
+  for (let n = 1; n <= max; n++) select.append(el("option", { value: String(n), textContent: String(n) }));
+  select.value = String(Math.min(current, max));
+  select.onchange = () => onchange(Number(select.value));
+  return el("label", { className: "row chooser" }, "Quantas cartas", select);
+}

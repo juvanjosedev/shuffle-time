@@ -12,4 +12,4 @@ export const DEFAULT_DECK: Card[] = [
   { kind: "sorte", name: "Roda que Gira", text: "O destino sorri: escolha mais uma carta." },
 ];
 
-export const DEFAULT_SETTINGS: Settings = { cards: 4, speed: "normal", gmPicks: false };
+export const DEFAULT_SETTINGS: Settings = { cards: 4, speed: "normal", picks: 1, gmPicks: false };

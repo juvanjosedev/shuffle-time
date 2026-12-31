@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_DECK, DEFAULT_SETTINGS } from "../src/deck";
-import { type Actor, type Card, type Game, applySwaps, createGame, finish, openPicks, pick, picksLeft, setChooser, startShuffle } from "../src/game";
+import { type Actor, type Card, type Game, applySwaps, createGame, finish, openPicks, pick, picksLeft, setChooser, setPicks, startShuffle } from "../src/game";
 
 const gm: Actor = { id: "gm", name: "Mestre", role: "GM" };
 const ana: Actor = { id: "a", name: "Ana", role: "PLAYER" };
@@ -74,6 +74,17 @@ describe("rodada", () => {
     const second = pick(setChooser(first, beto), 1, beto, all);
     expect(Object.values(second.round.picks).map((p) => p.name)).toEqual(["Ana", "Beto"]);
     expect(setChooser(first, null).round.chooser).toBeUndefined();
+  });
+
+  it("o mestre define quantas cartas cada um pega", () => {
+    const two = setPicks(ready([card("1"), card("2"), card("3"), card("4")]), 2);
+    const first = pick(two, 0, ana, all);
+    expect(picksLeft(first.round, ana)).toBe(1);
+    const second = pick(first, 1, ana, all);
+    expect(picksLeft(second.round, ana)).toBe(0);
+    expect(pick(second, 2, ana, all)).toBe(second);
+    expect(setPicks(two, 99).round.settings.picks).toBe(4);
+    expect(setPicks(two, 0).round.settings.picks).toBe(1);
   });
 
   it("o mestre pode encerrar antes", () => {

@@ -16,7 +16,8 @@ No seu perfil do Owlbear Rodeo, adicione a extensão com este link e ative-a na 
 3. As cartas aparecem abertas; ao clicar em **Embaralhar**, elas viram e trocam de lugar.
 4. Cada jogador pega uma carta. No fim, as que sobraram são mostradas.
 
-Em **Quem escolhe**, o mestre pode deixar só um jogador pegar carta. Nesse caso a rodada fica
+Em **Quantas cartas**, o mestre define quantas cada jogador pode pegar. Em **Quem escolhe**, ele
+pode deixar só um jogador pegar carta. Nesse caso a rodada fica
 aberta para ele passar a vez a outra pessoa ou encerrar.
 
 O mestre precisa estar na sala. As recompensas ficam salvas no navegador dele. Como as trocas
