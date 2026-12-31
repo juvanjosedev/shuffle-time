@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Demonstração</title>
+    <style>
+      body { margin: 0; height: 100vh; display: grid; gap: 4px; background: #000; grid-template: 1fr 1fr / 380px 1fr; }
+      iframe { width: 100%; height: 100%; border: 0; }
+      #panel { grid-row: span 2; }
+    </style>
+  </head>
+  <body>
+    <iframe id="panel" title="Painel do mestre" src="index.html?role=gm"></iframe>
+    <iframe title="Mesa do mestre" src="table.html?role=gm"></iframe>
+    <iframe title="Mesa da jogadora Ana" src="table.html?role=player&name=Ana"></iframe>
+  </body>
+</html>

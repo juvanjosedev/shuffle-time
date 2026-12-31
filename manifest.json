@@ -1,0 +1,16 @@
+{
+  "name": "Destino Embaralhado",
+  "version": "0.1.0",
+  "manifest_version": 1,
+  "description": "O mestre escolhe as recompensas, as cartas se embaralham e cada jogador pega uma.",
+  "author": "juvanjosedev",
+  "icon": "icon.svg",
+  "action": {
+    "title": "Destino Embaralhado",
+    "icon": "icon.svg",
+    "popover": "index.html",
+    "width": 360,
+    "height": 560
+  },
+  "background_url": "background.html"
+}
