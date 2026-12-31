@@ -10,6 +10,7 @@ const MODAL = "com.juvanjosedev.destino-embaralhado/table";
 export type Command =
   | { type: "shuffle" }
   | { type: "pick"; slot: number; round: string }
+  | { type: "chooser"; player: string | null }
   | { type: "finish" }
   | { type: "clear" };
 
@@ -19,6 +20,8 @@ export interface Bridge {
   /** Identifica a sala, para o segredo de uma não vazar para outra. */
   room: string;
   everyone(): Promise<Actor[]>;
+  /** Alguém entrou ou saiu da sala. */
+  onParty(callback: () => void): void;
   getRound(): Promise<Round | null>;
   setRound(round: Round | null): Promise<void>;
   onRound(callback: (round: Round | null) => void): void;
@@ -41,6 +44,7 @@ async function owlbear(): Promise<Bridge> {
     me,
     room: OBR.room.id,
     everyone: async () => [me, ...(await party())],
+    onParty: (callback) => void OBR.party.onChange(() => callback()),
     getRound: async () => read(await OBR.room.getMetadata()),
     setRound: (round) => OBR.room.setMetadata({ [KEY]: round ?? undefined }),
     onRound: (callback) => void OBR.room.onMetadataChange((m) => callback(read(m))),
@@ -71,6 +75,7 @@ function demo(): Bridge {
     me,
     room: "demo",
     everyone: async () => everyone,
+    onParty: () => {},
     getRound: async () => get(),
     setRound: async (round) => {
       localStorage.setItem(KEY, JSON.stringify(round));

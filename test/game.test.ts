@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_DECK, DEFAULT_SETTINGS } from "../src/deck";
-import { type Actor, type Card, type Game, applySwaps, createGame, finish, openPicks, pick, picksLeft, startShuffle } from "../src/game";
+import { type Actor, type Card, type Game, applySwaps, createGame, finish, openPicks, pick, picksLeft, setChooser, startShuffle } from "../src/game";
 
 const gm: Actor = { id: "gm", name: "Mestre", role: "GM" };
 const ana: Actor = { id: "a", name: "Ana", role: "PLAYER" };
@@ -64,6 +64,16 @@ describe("rodada", () => {
   it("carta de sorte dá mais uma escolha", () => {
     const game = pick(ready([card("s", "sorte"), card("2"), card("3")]), 0, ana, all);
     expect(picksLeft(game.round, ana)).toBe(1);
+  });
+
+  it("só o jogador escolhido pega, e o mestre pode passar a vez", () => {
+    const only = setChooser(ready([card("1"), card("2"), card("3")]), ana);
+    expect(pick(only, 0, beto, all)).toBe(only);
+    const first = pick(only, 0, ana, all);
+    expect(first.round.phase).toBe("pick");
+    const second = pick(setChooser(first, beto), 1, beto, all);
+    expect(Object.values(second.round.picks).map((p) => p.name)).toEqual(["Ana", "Beto"]);
+    expect(setChooser(first, null).round.chooser).toBeUndefined();
   });
 
   it("o mestre pode encerrar antes", () => {

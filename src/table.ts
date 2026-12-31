@@ -1,6 +1,6 @@
 import "./style.css";
 import { connect } from "./bridge";
-import { el, face } from "./dom";
+import { chooserSelect, el, face } from "./dom";
 import { type Round, type Swap, FLIP_MS, SPEEDS, picksLeft } from "./game";
 
 const bridge = await connect();
@@ -48,14 +48,28 @@ function animateShuffle(swaps: Swap[], ms: number) {
 }
 
 function hintFor(round: Round, left: number): string {
-  if (round.phase === "reveal") return "Escolha com os olhos a carta que você quer e não a perca de vista.";
+  const { chooser } = round;
+  const mine = chooser?.id === bridge.me.id;
+  if (round.phase === "reveal") {
+    if (chooser && !mine) return `${chooser.name} vai escolher desta vez.`;
+    return "Escolha com os olhos a carta que você quer e não a perca de vista.";
+  }
   if (round.phase === "shuffle") return "Siga a sua carta…";
   if (round.phase === "done") return "O destino foi selado.";
   if (left > 0) return left === 1 ? "Escolha uma carta." : `Escolha ${left} cartas.`;
+  if (chooser) {
+    const took = Object.values(round.picks).some((p) => p.by === chooser.id);
+    if (!took) return `Vez de ${chooser.name} escolher.`;
+    return bridge.me.role === "GM" ? `${chooser.name} já pegou. Passe a vez ou encerre a rodada.` : `${chooser.name} já pegou.`;
+  }
   return "Aguardando as outras escolhas…";
 }
 
+let players: { id: string; name: string }[] = [];
+let current: Round | null = null;
+
 function render(round: Round | null) {
+  current = round;
   if (!round) {
     table.replaceChildren();
     slots = [];
@@ -95,6 +109,8 @@ function render(round: Round | null) {
   const action = (text: string, onclick: () => void, className = "") =>
     actions.push(el("button", { type: "button", textContent: text, onclick, className }));
   if (bridge.me.role === "GM") {
+    if (round.phase !== "done")
+      actions.push(chooserSelect(players, round.chooser?.id ?? "", (id) => void bridge.send({ type: "chooser", player: id || null })));
     if (round.phase === "reveal") action("Embaralhar", () => void bridge.send({ type: "shuffle" }), "primary");
     if (round.phase === "pick") action("Encerrar rodada", () => void bridge.send({ type: "finish" }));
     if (round.phase === "done") action("Fechar para todos", () => void bridge.send({ type: "clear" }), "primary");
@@ -104,5 +120,10 @@ function render(round: Round | null) {
   $("actions").replaceChildren(...actions);
 }
 
+async function loadPlayers() {
+  players = (await bridge.everyone()).filter((a) => a.role === "PLAYER");
+}
+await loadPlayers();
+bridge.onParty(async () => (await loadPlayers(), render(current)));
 bridge.onRound(render);
 render(await bridge.getRound());

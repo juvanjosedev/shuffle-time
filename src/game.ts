@@ -51,6 +51,8 @@ export interface Round {
   shown: Card[];
   /** Cartas já viradas, por posição na mesa. */
   picks: Record<number, Pick>;
+  /** Se definido, só este jogador pode pegar carta agora. */
+  chooser?: { id: string; name: string };
   /** Trocas de lugar, publicadas só enquanto as cartas se movem. */
   swaps?: Swap[];
   /** Preenchido só no fim: o que havia em cada posição. */
@@ -134,7 +136,9 @@ export function createGame(deck: readonly Card[], settings: Settings, random: Ra
 }
 
 export function picksLeft(round: Round, actor: Actor): number {
-  if (actor.role === "GM" && !round.settings.gmPicks) return 0;
+  if (round.chooser) {
+    if (actor.id !== round.chooser.id) return 0;
+  } else if (actor.role === "GM" && !round.settings.gmPicks) return 0;
   const mine = Object.values(round.picks).filter((p) => p.by === actor.id);
   const bonus = mine.filter((p) => p.card.kind === "sorte").length;
   return Math.max(0, 1 + bonus - mine.length);
@@ -156,6 +160,13 @@ export function finish(game: Game): Game {
   return { ...game, round: { ...round, phase: "done", layout: game.secret } };
 }
 
+/** O mestre passa a vez para um jogador; `null` libera para todos. */
+export function setChooser(game: Game, player: Actor | null): Game {
+  if (game.round.phase === "done") return game;
+  const { chooser: _, ...round } = game.round;
+  return { ...game, round: player ? { ...round, chooser: { id: player.id, name: player.name } } : round };
+}
+
 /** Vira a carta da posição `slot`. Pedidos inválidos são ignorados. */
 export function pick(game: Game, slot: number, actor: Actor, everyone: readonly Actor[]): Game {
   const { round, secret, swaps } = game;
@@ -165,5 +176,6 @@ export function pick(game: Game, slot: number, actor: Actor, everyone: readonly 
   const next = { round: { ...round, picks }, secret, swaps };
   const tableEmpty = Object.keys(picks).length === secret.length;
   const nobodyLeft = everyone.every((a) => picksLeft(next.round, a) === 0);
-  return tableEmpty || nobodyLeft ? finish(next) : next;
+  // Com um jogador escolhido, a rodada fica aberta para o mestre passar a vez.
+  return tableEmpty || (!round.chooser && nobodyLeft) ? finish(next) : next;
 }

@@ -54,4 +54,5 @@ textarea { resize: vertical; }
 .back { transform: rotateY(180deg); background-image: url("./assets/verso.webp"); }
 .leftover { opacity: .4; }
 .owner { position: absolute; bottom: -10px; left: 50%; translate: -50%; background: var(--accent); color: #241a05; font-weight: 700; border-radius: 99px; padding: 2px 12px; white-space: nowrap; }
-nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 32px; }
+.table .chooser { gap: 8px; }
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: center; margin-top: 32px; }

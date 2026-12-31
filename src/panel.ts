@@ -1,8 +1,8 @@
 import "./style.css";
 import { connect } from "./bridge";
 import { DEFAULT_DECK, DEFAULT_SETTINGS } from "./deck";
-import { el, face } from "./dom";
-import { type Card, type Kind, type Round, type Settings, KINDS, LIMITS, SPEEDS, createGame } from "./game";
+import { chooserSelect, el, face } from "./dom";
+import { type Card, type Kind, type Round, type Settings, KINDS, LIMITS, SPEEDS, createGame, setChooser } from "./game";
 import { runHost, saveGame } from "./host";
 
 const bridge = await connect();
@@ -20,6 +20,9 @@ const load = <T>(key: string, fallback: T): T => {
 let deck = load<Card[]>("destino/deck", DEFAULT_DECK);
 let settings = load<Settings>("destino/settings", DEFAULT_SETTINGS);
 let round = await bridge.getRound();
+const players = async () => (await bridge.everyone()).filter((a) => a.role === "PLAYER");
+let party = await players();
+let chooser = "";
 
 const save = () => {
   localStorage.setItem("destino/deck", JSON.stringify(deck));
@@ -71,7 +74,7 @@ function cardEditor(card: Card, index: number) {
 }
 
 async function start() {
-  const game = createGame(deck, settings);
+  const game = setChooser(createGame(deck, settings), party.find((a) => a.id === chooser) ?? null);
   await saveGame(bridge, game);
   await bridge.openTable();
 }
@@ -138,6 +141,7 @@ function gmView() {
       (speed) => (settings = { ...settings, speed }),
     ),
     el("p", { className: "note", textContent: pinnedSummary() }),
+    chooserSelect(party, chooser, (id) => (chooser = id)),
     el("label", { className: "row" }, "Mestre também escolhe", gmPicks),
     startButton,
     details,
@@ -154,4 +158,5 @@ function render() {
 }
 
 bridge.onRound((next) => ((round = next), render()));
+bridge.onParty(async () => ((party = await players()), render()));
 render();
