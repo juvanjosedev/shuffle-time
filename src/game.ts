@@ -18,13 +18,13 @@ export interface Card {
 }
 
 export const SPEEDS = {
-  facil: { label: "Fácil", swaps: 5, ms: 700 },
-  normal: { label: "Normal", swaps: 9, ms: 470 },
-  dificil: { label: "Difícil", swaps: 15, ms: 300 },
+  facil: { label: "Fácil", swaps: 5, ms: 500 },
+  normal: { label: "Normal", swaps: 9, ms: 330 },
+  dificil: { label: "Difícil", swaps: 15, ms: 220 },
 } as const;
 
 /** Tempo para as cartas virarem antes de começarem a andar. */
-export const FLIP_MS = 700;
+export const FLIP_MS = 600;
 
 export type Swap = [number, number];
 
